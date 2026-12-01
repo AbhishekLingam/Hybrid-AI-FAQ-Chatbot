@@ -1,5 +1,13 @@
 # Hybrid AI FAQ Chatbot
 
+## Live Demo
+
+🚀 [Click Here to Use AI FAQ Chatbot](https://hybrid-ai-faq-chatbot.onrender.com)
+
+Hosted on Render using free cloud hosting.
+
+---
+
 A modern, intelligent FAQ chatbot built using Python,
 Flask, Natural Language Processing and Google Gemini AI.
 
