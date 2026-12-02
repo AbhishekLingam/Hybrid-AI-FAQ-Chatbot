@@ -51,8 +51,11 @@ def get_ai_response(user_input):
     except Exception as e:
 
         error_code = getattr(e, "code", None)
-
         print("Gemini error:", type(e).__name__, error_code)
+
+print("Gemini status:", getattr(e, "status", None), flush=True)
+
+print("Gemini message:", str(getattr(e, "message", "")).replace(API_KEY or "[NO_KEY]", "[HIDDEN]"), flush=True)
 
         if error_code == 429:
             return "AI usage limit reached. Please try again later."
