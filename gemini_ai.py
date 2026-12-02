@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
@@ -35,8 +36,8 @@ def get_ai_response(user_input):
                     "You are a friendly and professional "
                     "AI FAQ assistant. Provide accurate, "
                     "clear and concise answers. "
-                    "If you are unsure, say so. "
-                    "Do not invent company-specific information."
+                    "Use plain text formatting. "
+                    "If you are unsure, say so."
                 ),
                 temperature=0.3,
                 max_output_tokens=1024
@@ -51,11 +52,25 @@ def get_ai_response(user_input):
     except Exception as e:
 
         error_code = getattr(e, "code", None)
-        print("Gemini error:", type(e).__name__, error_code)
+        error_status = getattr(e, "status", None)
+        error_message = str(getattr(e, "message", ""))
 
-print("Gemini status:", getattr(e, "status", None), flush=True)
+        # Protect API credentials
+        if API_KEY:
+            error_message = error_message.replace(
+                API_KEY, "[HIDDEN]"
+            )
 
-print("Gemini message:", str(getattr(e, "message", "")).replace(API_KEY or "[NO_KEY]", "[HIDDEN]"), flush=True)
+        error_message = re.sub(
+            r"AIza[0-9A-Za-z_-]{35}",
+            "[HIDDEN]",
+            error_message
+        )
+
+        # Detailed error logging
+        print("Gemini error:", type(e).__name__, error_code, flush=True)
+        print("Gemini status:", error_status, flush=True)
+        print("Gemini message:", error_message, flush=True)
 
         if error_code == 429:
             return "AI usage limit reached. Please try again later."
@@ -66,7 +81,7 @@ print("Gemini message:", str(getattr(e, "message", "")).replace(API_KEY or "[NO_
         return "Sorry, AI is currently unavailable."
 
 
-# Test Gemini AI independently
+# Terminal testing
 if __name__ == "__main__":
 
     print("Gemini AI Assistant is running!")
@@ -82,4 +97,3 @@ if __name__ == "__main__":
             break
 
         print("AI:", get_ai_response(question))
-        
